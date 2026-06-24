@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>密室逃脱 - 第一关</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #222;
+            color: #eee;
+        }
+        h1 {
+            color: #f0a830;
+        }
+        .room-container {
+            position: relative;
+            display: inline-block;
+            margin-top: 20px;
+        }
+        .hotspot {
+            position: absolute;
+            border: 2px solid rgba(255, 255, 0, 0.3);
+            background-color: rgba(255, 255, 0, 0.1);
+            cursor: pointer;
+        }
+        .hotspot:hover {
+            background-color: rgba(255, 255, 0, 0.3);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+        }
+        .modal-content {
+            background-color: #333;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #f0a830;
+            width: 80%;
+            max-width: 500px;
+            text-align: center;
+            border-radius: 5px;
+        }
+        .modal-button {
+            background-color: #f0a830;
+            color: #222;
+            border: none;
+            padding: 10px 20px;
+            margin-top: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 3px;
+        }
+        .modal-button:hover {
+            background-color: #ffc050;
+        }
+    </style>
+</head>
+<body>
+    <h1>密室逃脱 - 第一关</h1>
+    <p>仔细观察房间，寻找逃脱的线索...</p>
+    
+    <div class="room-container">
+        <img src="room1.png" alt="密室房间" id="room-image">
+        <div class="hotspot" id="clue-hotspot"></div>
+    </div>
+
+    <div id="clue-modal" class="modal">
+        <div class="modal-content">
+            <h2>恭喜！</h2>
+            <p>你找到了脱出这个房间的线索</p>
+            <button class="modal-button" id="leave-button">离开</button>
+        </div>
+    </div>
+
+    <script>
+        // 设置热点区域
+        window.onload = function() {
+            const roomImage = document.getElementById('room-image');
+            const hotspot = document.getElementById('clue-hotspot');
+            const modal = document.getElementById('clue-modal');
+            const leaveButton = document.getElementById('leave-button');
+            
+            // 当图片加载后设置热点位置
+            roomImage.onload = function() {
+                // 热点区域坐标 (421,517) 到 (529,575)
+                const left = 421;
+                const top = 517;
+                const width = 529 - 421;
+                const height = 575 - 517;
+                
+                hotspot.style.left = left + 'px';
+                hotspot.style.top = top + 'px';
+                hotspot.style.width = width + 'px';
+                hotspot.style.height = height + 'px';
+            };
+            
+            // 如果图片已经加载（缓存情况）
+            if (roomImage.complete) {
+                roomImage.onload();
+            }
+            
+            // 点击热点显示模态框
+            hotspot.addEventListener('click', function() {
+                modal.style.display = 'block';
+            });
+            
+            // 点击离开按钮跳转到下一关
+            leaveButton.addEventListener('click', function() {
+                window.location.href = 'room2.html';
+            });
+            
+            // 点击模态框外部关闭模态框
+            window.addEventListener('click', function(event) {
+                if (event.target == modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>游戏导航</title>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .game-button {
+                position: relative;
+                overflow: hidden;
+                transition: all 0.3s ease;
+            }
+            .game-button::before {
+                content: '';
+                position: absolute;
+                top: -50%;
+                left: -50%;
+                width: 200%;
+                height: 200%;
+                background: linear-gradient(
+                    to right,
+                    rgba(255, 255, 255, 0) 0%,
+                    rgba(255, 255, 255, 0.3) 50%,
+                    rgba(255, 255, 255, 0) 100%
+                );
+                transform: rotate(30deg);
+                animation: shine 4s infinite;
+            }
+            @keyframes shine {
+                0% {
+                    transform: translateX(-100%) rotate(30deg);
+                }
+                20%, 100% {
+                    transform: translateX(100%) rotate(30deg);
+                }
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center justify-center p-6">
+    <h1 class="text-[clamp(2.5rem,5vw,4rem)] font-bold text-gray-800 mb-10 text-center tracking-tight">
+        游戏导航
+    </h1>
+    
+    <div class="flex flex-col md:flex-row gap-8 justify-center items-center w-full max-w-4xl">
+        <a href="bubbles/bubbles.html" class="game-button w-full md:w-auto">
+            <button class="bg-gradient-to-r from-red-500 to-red-700 hover:from-red-600 hover:to-red-800 text-white font-bold py-6 px-12 rounded-xl shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-xl text-[clamp(1.5rem,3vw,2.5rem)] w-full">
+                <i class="fa fa-circle mr-4"></i>【捏泡泡】
+            </button>
+        </a>
+        
+        <a href="turnturn/turnturn.html" class="game-button w-full md:w-auto">
+            <button class="bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white font-bold py-6 px-12 rounded-xl shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-xl text-[clamp(1.5rem,3vw,2.5rem)] w-full">
+                <i class="fa fa-refresh mr-4"></i>【转转转】
+            </button>
+        </a>
+    </div>
+    
+    <footer class="mt-auto pt-10 pb-6 text-center text-gray-500 text-sm">
+        <p>© 2025 游戏工作室 - 版权所有</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css"></script>
+</body>
+</html>
+    

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>捏泡泡</title>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .circle {
+                width: 50px;
+                height: 50px;
+                background-color: red;
+                border-radius: 50%;
+                cursor: pointer;
+                transition: background-color 0.3s ease;
+            }
+            .circle.black {
+                background-color: black;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+    <!-- 顶部导航栏 -->
+    <header class="bg-white shadow-md">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <button onclick="window.location.href='../index.html'" class="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded transition-all duration-300 transform hover:scale-105">
+                <i class="fa fa-arrow-left mr-2"></i>返回游戏导航
+            </button>
+            <h1 class="text-xl font-bold text-gray-800">捏泡泡</h1>
+            <div class="w-10"></div> <!-- 保持标题居中的占位元素 -->
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="flex-grow flex flex-col items-center justify-center p-4">
+        <div class="grid grid-cols-5 gap-4">
+            <!-- 使用循环创建 25 个圆形 -->
+            <script>
+                // 创建音频对象
+                const audio = new Audio('bubble.mp3');
+                
+                // 预加载音频
+                audio.preload = 'auto';
+                
+                for (let i = 0; i < 25; i++) {
+                    const circle = document.createElement('div');
+                    circle.classList.add('circle');
+                    circle.addEventListener('click', function() {
+                        this.classList.toggle('black');
+                        
+                        // 重置音频并播放
+                        audio.currentTime = 0;
+                        audio.play().catch(e => console.log('播放音频失败:', e));
+                    });
+                    document.querySelector('.grid').appendChild(circle);
+                }
+                
+                // 处理用户交互以解锁音频（某些浏览器需要用户操作才能播放音频）
+                document.addEventListener('click', function unlockAudio() {
+                    audio.play().then(() => {
+                        audio.pause();
+                        document.removeEventListener('click', unlockAudio);
+                    }).catch(e => console.log('解锁音频失败:', e));
+                }, { once: true });
+            </script>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-4">
+        <div class="container mx-auto px-4 text-center">
+            <p>© 2025 游戏工作室 - 版权所有</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css"></script>
+</body>
+</html>
+    

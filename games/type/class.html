@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英文打字练习</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        
+        .buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 80%;
+            max-width: 300px;
+        }
+        
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        .btn-easy { background-color: #8BC34A; }
+        .btn-medium { background-color: #FFC107; }
+        .btn-hard { background-color: #F44336; }
+        
+        .btn-easy:hover { background-color: #7CB342; }
+        .btn-medium:hover { background-color: #FFB300; }
+        .btn-hard:hover { background-color: #E53935; }
+    </style>
+</head>
+<body>
+    <h1>打字练习</h1>
+    
+    <div class="buttons">
+        <a href="class01.html"><button class="btn-easy">简单</button></a>
+        <a href="class2.html"><button class="btn-medium">中等</button></a>
+        <a href="class3.html"><button class="btn-hard">困难</button></a>
+    </div>
+</body>
+</html>
+    

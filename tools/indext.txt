@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神奇工具箱</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 50px;
+            background-color: #F8F5F2; /* 浅米色背景 */
+        }
+
+        h1 {
+            font-size: 40px;
+            margin-bottom: 30px;
+            color: #555B6E; /* 灰蓝色标题 */
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 20px;
+        }
+
+        .morandi-btn {
+            width: 200px;
+            height: 60px;
+            font-size: 20px;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .morandi-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+            transform: rotate(30deg);
+            animation: shine 3s infinite;
+            animation-delay: calc(var(--i) * 0.5s);
+        }
+
+        @keyframes shine {
+            0% {
+                transform: translateX(-100%) rotate(30deg);
+            }
+            100% {
+                transform: translateX(100%) rotate(30deg);
+            }
+        }
+
+        .btn-1 {
+            background-color: #9D8DF1; /* 莫兰迪紫 */
+            --i: 1;
+        }
+
+        .btn-2 {
+            background-color: #F0A6CA; /* 莫兰迪粉 */
+            --i: 2;
+        }
+
+        .morandi-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+    </style>
+</head>
+
+<body>
+    <h1>神奇工具箱</h1>
+    <div class="btn-container">
+        <button class="morandi-btn btn-1" onclick="window.location.href='fill light/index.html'">
+            <i class="fa fa-lightbulb-o" aria-hidden="true"></i> 手机补光灯
+        </button>
+        <button class="morandi-btn btn-2" onclick="window.location.href='picture zooming/index.html'">
+            <i class="fa fa-search-plus" aria-hidden="true"></i> 图片缩放工具
+        </button>
+    </div>
+</body>
+
+</html>    

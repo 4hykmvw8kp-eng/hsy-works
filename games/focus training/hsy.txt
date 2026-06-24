@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>专注力训练游戏</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="buttons">
+            <div id="blueButton" class="button blue"></div>
+            <div id="redButton" class="button red"></div>
+        </div>
+        <div id="prompt" class="prompt"></div>
+        <button id="startButton">开始训练</button>
+        <div id="score" class="score">得分: 0</div>
+        <div id="timer" class="timer">时间: 60秒</div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

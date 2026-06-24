@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>摆石头小游戏</title>
+    <style>
+        h1 { font-size: 60px; text-align: center; }
+        button { display: block; margin: 0 auto; }
+        .shape {
+            position: absolute;
+            width: 66px;
+            height: 66px;
+            transition: all 0.5s;
+            cursor: move;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <h1>摆石头小游戏</h1>
+    <button id="addButton">新增</button>
+    <div id="container"></div>
+
+    <script>
+        const addButton = document.getElementById('addButton');
+        const container = document.getElementById('container');
+
+        addButton.addEventListener('click', () => {
+            const shape = document.createElement('div');
+            shape.classList.add('shape');
+            shape.style.backgroundColor = getRandomColor();
+            shape.style.left = Math.floor(Math.random() * (window.innerWidth - 66)) + 'px';
+            shape.style.top = Math.floor(Math.random() * (window.innerHeight - 66)) + 'px';
+
+            shape.addEventListener('click', () => {
+                // 切换形状（圆形/正方形）
+                shape.style.borderRadius = (shape.style.borderRadius === '50%') ? '0' : '50%';
+                
+                // 改变大小
+                const size = (parseInt(shape.style.width) === 66) ? 100 : 66;
+                shape.style.width = `${size}px`;
+                shape.style.height = `${size}px`;
+                
+                // 改变颜色
+                shape.style.backgroundColor = getRandomColor();
+                
+                // 改变透明度
+                shape.style.opacity = (shape.style.opacity === '0.5') ? '1' : '0.5';
+                
+                // 添加/移除边框
+                shape.style.border = (shape.style.border) ? '' : '3px solid ' + getRandomColor();
+                
+                // 添加/移除阴影
+                shape.style.boxShadow = (shape.style.boxShadow) ? '' : '0 0 15px rgba(0, 0, 0, 0.5)';
+                
+                // 旋转
+                let rotation = shape.dataset.rotation || 0;
+                rotation = (parseInt(rotation) + 90) % 360;
+                shape.style.transform = `rotate(${rotation}deg)`;
+                shape.dataset.rotation = rotation;
+                
+                // 调整层级
+                const zIndices = Array.from(document.querySelectorAll('.shape'))
+                    .map(s => parseInt(s.style.zIndex) || 0);
+                shape.style.zIndex = Math.max(0, ...zIndices) + 1;
+                
+                // 动画效果
+                shape.style.animation = (shape.style.animation) ? '' : 'pulse 2s infinite';
+            });
+
+            makeDraggable(shape);
+            container.appendChild(shape);
+        });
+
+        function makeDraggable(element) {
+            let isDragging = false, offsetX, offsetY;
+            element.addEventListener('mousedown', e => {
+                isDragging = true;
+                offsetX = e.clientX - parseInt(element.style.left);
+                offsetY = e.clientY - parseInt(element.style.top);
+            });
+            document.addEventListener('mousemove', e => {
+                if (isDragging) {
+                    element.style.left = (e.clientX - offsetX) + 'px';
+                    element.style.top = (e.clientY - offsetY) + 'px';
+                }
+            });
+            document.addEventListener('mouseup', () => isDragging = false);
+        }
+
+        function getRandomColor() {
+            return '#' + Math.floor(Math.random()*16777215).toString(16);
+        }
+    </script>
+</body>
+</html>
+    

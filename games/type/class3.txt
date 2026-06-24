@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英文单词打字游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #f0f0f0;
+        }
+        .game-container {
+            width: 80%;
+            max-width: 800px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin: 20px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .score-time {
+            display: flex;
+            gap: 20px;
+        }
+        .game-area {
+            position: relative;
+            height: 400px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+            overflow: hidden;
+        }
+        .word {
+            position: absolute;
+            font-size: 18px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: transform 0.2s;
+        }
+        .word-easy {
+            background-color: #a8e6cf;
+        }
+        .word-medium {
+            background-color: #ffd3b6;
+        }
+        .word-hard {
+            background-color: #ffaaa5;
+        }
+        .typing-area {
+            margin-top: 20px;
+            text-align: center;
+        }
+        #typing-input {
+            padding: 10px;
+            font-size: 16px;
+            width: 300px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .control {
+            margin-top: 20px;
+            text-align: center;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 0 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .difficulty-container {
+            margin-top: 10px;
+            text-align: center;
+        }
+        #difficulty-display {
+            font-weight: bold;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 300px;
+            text-align: center;
+            border-radius: 10px;
+        }
+        .modal-buttons {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>英文单词打字游戏</h1>
+            <div class="score-time">
+                <div>分数: <span id="score">0</span></div>
+                <div>时间: <span id="time">60</span>s</div>
+            </div>
+        </div>
+        
+        <div class="game-area" id="gameArea"></div>
+        
+        <div class="typing-area">
+            <input type="text" id="typing-input" placeholder="输入单词..." autocomplete="off">
+        </div>
+        
+        <div class="control">
+            <button id="startBtn">开始游戏</button>
+            <button id="difficultyBtn">调整难度</button>
+        </div>
+        
+        <div class="difficulty-container">
+            当前难度: <span id="difficulty-display">简单</span>
+        </div>
+    </div>
+    
+    <div id="resultModal" class="modal">
+        <div class="modal-content">
+            <p id="resultText"></p>
+            <div class="modal-buttons">
+                <button id="yesBtn">是</button>
+                <button id="noBtn">否</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="difficultyModal" class="modal">
+        <div class="modal-content">
+            <h3>选择难度</h3>
+            <div class="difficulty-options">
+                <button class="difficulty-option" data-difficulty="easy">简单</button>
+                <button class="difficulty-option" data-difficulty="medium">中等</button>
+                <button class="difficulty-option" data-difficulty="hard">困难</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const gameArea = document.getElementById('gameArea');
+        const scoreDisplay = document.getElementById('score');
+        const timeDisplay = document.getElementById('time');
+        const startBtn = document.getElementById('startBtn');
+        const typingInput = document.getElementById('typing-input');
+        const resultModal = document.getElementById('resultModal');
+        const resultText = document.getElementById('resultText');
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const difficultyBtn = document.getElementById('difficultyBtn');
+        const difficultyDisplay = document.getElementById('difficulty-display');
+        const difficultyModal = document.getElementById('difficultyModal');
+        const difficultyOptions = document.querySelectorAll('.difficulty-option');
+        
+        // 单词库按难度分级
+        const wordList = {
+            easy: ['pen', 'pencil', 'ruler', 'eraser', 'crayon', 'book', 'bag', 'apple', 'bird', 'cat', 'dog', 'egg', 'fish', 'goat', 'hat', 'ice', 'juice', 'kite', 'lake', 'milk'],
+            medium: ['rabbit', 'tiger', 'umbrella', 'violin', 'water', 'box', 'yellow', 'zoo', 'banana', 'cherry', 'grape', 'lemon', 'mango', 'orange', 'peach', 'pineapple', 'strawberry', 'watermelon', 'guitar'],
+            hard: ['abundant', 'circumstance', 'conscious', 'determine', 'environment', 'government', 'immediately', 'independent', 'maintenance', 'opportunity', 'particular', 'relationship', 'responsible', 'significant', 'technology', 'university', 'consequence', 'development', 'individual', 'neighborhood']
+        };
+        
+        // 难度设置
+        const difficultySettings = {
+            easy: {
+                speedMultiplier: 0.7,  // 降低速度
+                pointsPerWord: 10,
+                passingScore: 100,
+                nextLevel: 'class3.html'
+            },
+            medium: {
+                speedMultiplier: 1.0,
+                pointsPerWord: 15,
+                passingScore: 150,
+                nextLevel: 'class4.html'
+            },
+            hard: {
+                speedMultiplier: 1.5,
+                pointsPerWord: 20,
+                passingScore: 200,
+                nextLevel: 'class5.html'
+            }
+        };
+        
+        let currentDifficulty = 'easy';
+        let score = 0;
+        let timeLeft = 60;
+        let gameInterval;
+        let currentWords = [];
+        let isGameActive = false;
+        
+        // 生成随机单词
+        function getRandomWord() {
+            const words = wordList[currentDifficulty];
+            return words[Math.floor(Math.random() * words.length)];
+        }
+        
+        // 创建单词元素
+        function createWord() {
+            if (!isGameActive || currentWords.length >= 5) return;
+            
+            const word = getRandomWord();
+            
+            // 确保不重复
+            if (currentWords.includes(word)) {
+                return createWord();
+            }
+            
+            currentWords.push(word);
+            
+            const wordElement = document.createElement('div');
+            wordElement.className = `word word-${currentDifficulty}`;
+            wordElement.textContent = word;
+            wordElement.dataset.word = word;
+            wordElement.dataset.difficulty = currentDifficulty;
+            
+            // 随机位置，但避免重叠
+            let x, y;
+            let overlapping;
+            do {
+                overlapping = false;
+                x = Math.random() * (gameArea.clientWidth - 100);
+                y = Math.random() * (gameArea.clientHeight - 30);
+                
+                // 检查与现有单词是否重叠
+                const existingWords = document.querySelectorAll('.word');
+                for (const existingWord of existingWords) {
+                    const rect1 = {
+                        left: x,
+                        right: x + 100,
+                        top: y,
+                        bottom: y + 30
+                    };
+                    
+                    const rect2 = existingWord.getBoundingClientRect();
+                    const rect2Game = {
+                        left: rect2.left - gameArea.getBoundingClientRect().left,
+                        right: rect2.right - gameArea.getBoundingClientRect().left,
+                        top: rect2.top - gameArea.getBoundingClientRect().top,
+                        bottom: rect2.bottom - gameArea.getBoundingClientRect().top
+                    };
+                    
+                    if (rect1.left < rect2Game.right && rect1.right > rect2Game.left &&
+                        rect1.top < rect2Game.bottom && rect1.bottom > rect2Game.top) {
+                        overlapping = true;
+                        break;
+                    }
+                }
+            } while (overlapping);
+            
+            wordElement.style.left = x + 'px';
+            wordElement.style.top = y + 'px';
+            gameArea.appendChild(wordElement);
+            
+            // 根据难度调整下落速度
+            const baseSpeed = 1;
+            const speed = baseSpeed * difficultySettings[currentDifficulty].speedMultiplier;
+            const moveInterval = setInterval(() => {
+                const currentTop = parseFloat(wordElement.style.top);
+                const newTop = currentTop + speed;
+                wordElement.style.top = newTop + 'px';
+                
+                // 如果单词落到游戏区域底部
+                if (newTop > gameArea.clientHeight - 30) {
+                    clearInterval(moveInterval);
+                    removeWord(wordElement, word);
+                }
+            }, 30);
+            
+            // 存储单词和其对应的定时器
+            wordElement.moveInterval = moveInterval;
+        }
+        
+        // 移除单词
+        function removeWord(element, word) {
+            if (element && element.parentNode === gameArea) {
+                clearInterval(element.moveInterval);
+                gameArea.removeChild(element);
+            }
+            
+            const index = currentWords.indexOf(word);
+            if (index !== -1) {
+                currentWords.splice(index, 1);
+            }
+            
+            // 如果游戏还在进行，补充新单词
+            if (isGameActive && currentWords.length < 5) {
+                setTimeout(createWord, 500);
+            }
+        }
+        
+        // 处理输入
+        function handleInput() {
+            const input = typingInput.value.trim().toLowerCase();
+            
+            if (!input) return;
+            
+            const wordElement = document.querySelector(`.word[data-word="${input}"]`);
+            
+            if (wordElement) {
+                const wordDifficulty = wordElement.dataset.difficulty;
+                const points = difficultySettings[wordDifficulty].pointsPerWord;
+                score += points;
+                scoreDisplay.textContent = score;
+                removeWord(wordElement, input);
+                typingInput.value = '';
+            }
+        }
+        
+        // 更新剩余时间
+        function updateTime() {
+            timeLeft--;
+            timeDisplay.textContent = timeLeft;
+            
+            if (timeLeft <= 0) {
+                endGame();
+            }
+        }
+        
+        // 开始游戏
+        function startGame() {
+            if (isGameActive) return;
+            
+            isGameActive = true;
+            score = 0;
+            timeLeft = 60;
+            scoreDisplay.textContent = score;
+            timeDisplay.textContent = timeLeft;
+            startBtn.disabled = true;
+            gameArea.innerHTML = '';
+            currentWords = [];
+            typingInput.value = '';
+            typingInput.disabled = false;
+            typingInput.focus();
+            
+            // 初始生成5个单词
+            for (let i = 0; i < 5; i++) {
+                setTimeout(createWord, i * 300);
+            }
+            
+            // 设置时间倒计时
+            gameInterval = setInterval(updateTime, 1000);
+            
+            // 添加输入事件监听
+            typingInput.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') {
+                    handleInput();
+                }
+            });
+        }
+        
+        // 结束游戏
+        function endGame() {
+            isGameActive = false;
+            clearInterval(gameInterval);
+            startBtn.disabled = false;
+            typingInput.disabled = true;
+            
+            // 移除所有单词
+            const words = document.querySelectorAll('.word');
+            words.forEach(word => {
+                clearInterval(word.moveInterval);
+                gameArea.removeChild(word);
+            });
+            
+            currentWords = [];
+            
+            // 获取当前难度的设置
+            const settings = difficultySettings[currentDifficulty];
+            
+            // 显示结果对话框
+            if (score >= settings.passingScore) {
+                resultText.textContent = `恭喜！您的得分是 ${score} 分，${currentDifficulty}训练已经合格，是否前往下一关？`;
+                yesBtn.style.display = 'inline-block';
+                noBtn.style.display = 'inline-block';
+            } else {
+                resultText.textContent = `您的得分是 ${score} 分，继续加油练习！`;
+                yesBtn.style.display = 'none';
+                noBtn.style.display = 'none';
+            }
+            
+            resultModal.style.display = 'block';
+        }
+        
+        // 设置难度
+        function setDifficulty(difficulty) {
+            currentDifficulty = difficulty;
+            difficultyDisplay.textContent = {
+                easy: '简单',
+                medium: '中等',
+                hard: '困难'
+            }[difficulty];
+            difficultyModal.style.display = 'none';
+            
+            // 如果游戏正在进行，重新开始
+            if (isGameActive) {
+                endGame();
+                setTimeout(startGame, 500);
+            }
+        }
+        
+        // 事件监听
+        startBtn.addEventListener('click', startGame);
+        
+        yesBtn.addEventListener('click', () => {
+            resultModal.style.display = 'none';
+            window.location.href = difficultySettings[currentDifficulty].nextLevel;
+        });
+        
+        noBtn.addEventListener('click', () => {
+            resultModal.style.display = 'none';
+            startBtn.focus();
+        });
+        
+        difficultyBtn.addEventListener('click', () => {
+            difficultyModal.style.display = 'block';
+        });
+        
+        difficultyOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                setDifficulty(option.dataset.difficulty);
+            });
+        });
+        
+        // 点击模态框外部关闭
+        resultModal.addEventListener('click', (e) => {
+            if (e.target === resultModal && yesBtn.style.display === 'none') {
+                resultModal.style.display = 'none';
+            }
+        });
+        
+        difficultyModal.addEventListener('click', (e) => {
+            if (e.target === difficultyModal) {
+                difficultyModal.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
+    

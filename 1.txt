@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黄诗妍的网站</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f0f8ff 0%, #e0f0ff 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        .star {
+            position: absolute;
+            background-color: #FFD700;
+            border-radius: 50%;
+            animation: twinkle 3s infinite ease-in-out;
+            box-shadow: 0 0 5px rgba(255, 215, 0, 0.7);
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.5; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+        
+        .top-bar {
+            height: 60px;
+            background-color: #80bfff;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .top-bar img {
+            width: 50px;
+            height: 50px;
+            margin-right: 10px;
+        }
+        
+        .nav-bar {
+            height: 60px;
+            background-color: #66b3ff;
+            color: white;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .nav-bar span {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .nav-bar span:hover {
+            text-decoration: underline;
+            transform: translateY(-2px);
+        }
+        
+        .page {
+            flex: 1;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .page.active {
+            display: flex;
+        }
+        
+        .image-container {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .clickable-image {
+            cursor: pointer;
+            max-width: 400px;
+            width: 100%;
+            aspect-ratio: 1/1;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .clickable-image:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+        }
+        
+        .works-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            padding: 50px;
+        }
+        
+        .morandi-btn {
+            width: 250px;
+            height: 80px;
+            border: none;
+            border-radius: 15px;
+            font-size: 20px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .morandi-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.15);
+        }
+        
+        .btn-1 { background-color: #9D8DF1; } /* 紫灰色 */
+        .btn-2 { background-color: #F0A6CA; } /* 粉灰色 */
+        .btn-3 { background-color: #B8F2E6; } /* 青灰色 */
+        
+        .bottom-bar {
+            height: 60px;
+            background-color: #3385ff;
+            color: white;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 14px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .bottom-bar a {
+            color: white;
+            text-decoration: underline;
+            margin: 0 5px;
+        }
+        
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background-color: rgba(100, 100, 100, 0.5);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            cursor: pointer;
+            z-index: 10;
+        }
+        
+        .back-btn:hover {
+            background-color: rgba(100, 100, 100, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶栏区域 -->
+    <div class="top-bar">
+        <img src="images/logo.png" alt="网站Logo">
+        <span>黄诗妍的网站</span>
+    </div>
+    
+    <!-- 导航栏区域 -->
+    <div class="nav-bar">
+        <span onclick="showPage('home')">首页</span>
+        <span style="margin: 0 15px;">|</span>
+        <span onclick="showPage('works')">作品展示</span>
+        <span style="margin: 0 15px;">|</span>
+        <span onclick="showPage('about')">关于我</span>
+    </div>
+    
+    <!-- 首页内容 -->
+    <div id="home" class="page active">
+        <div class="image-container">
+            <img src="images/blue.png" alt="蓝色图片" class="clickable-image">
+            <img src="images/star.png" alt="星星图片" class="clickable-image">
+            <img src="images/butterfly.jpg" alt="蝴蝶图片" class="clickable-image" id="butterfly">
+        </div>
+    </div>
+    
+    <!-- 作品展示内容 -->
+    <div id="works" class="page">
+        <div class="works-container">
+            <h1 style="color: #3385ff; text-shadow: 2px 2px 4px rgba(0,0,0,0.1);">我的作品</h1>
+            <button class="morandi-btn btn-1" onclick="navigateToExternal('games/indext.html')">
+                <i class="fa fa-gamepad" aria-hidden="true"></i> 游戏大厅
+            </button>
+            <button class="morandi-btn btn-2" onclick="navigateToExternal('images/indext.html')">
+                <i class="fa fa-image" aria-hidden="true"></i> 图片储存处
+            </button>
+            <button class="morandi-btn btn-3" onclick="navigateToExternal('tools/indext.html')">
+                <i class="fa fa-wrench" aria-hidden="true"></i> 神奇工具箱
+            </button>
+        </div>
+    </div>
+    
+    <!-- 关于我内容 -->
+    <div id="about" class="page">
+        <div class="works-container">
+            <h1 style="color: #3385ff;">关于我</h1>
+            <p style="max-width: 600px; text-align: center; line-height: 1.6;">
+                这里是黄诗妍的个人网站，欢迎访问！我是一名热爱设计和编程的学生，
+                这个网站展示了我的一些作品和项目。希望你喜欢！
+            </p>
+        </div>
+    </div>
+    
+    <!-- 返回按钮 -->
+    <button class="back-btn" onclick="goBack()" style="display: none;" id="backButton">
+        返回
+    </button>
+    
+    <!-- 底栏区域 -->
+    <div class="bottom-bar">
+        <span>这里是黄诗妍的网站，用于H5作业展示， 友情链接： </span>
+        <a href="https://gldx.cn">给力大象</a>
+        <a href="https://www.doubao.com/chat/">豆包</a>
+        <a href="https://chat.deepseek.com">deepseek</a>
+    </div>
+    
+    <script>
+        // 从localStorage加载页面历史记录
+        let pageHistory = JSON.parse(localStorage.getItem('pageHistory')) || [];
+        
+        // 保存页面历史记录到localStorage
+        function saveHistory() {
+            localStorage.setItem('pageHistory', JSON.stringify(pageHistory));
+        }
+        
+        // 页面切换函数
+        function showPage(pageId, fromWorks = false) {
+            // 隐藏所有页面
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // 显示选中的页面
+            document.getElementById(pageId).classList.add('active');
+            
+            // 更新导航栏样式
+            document.querySelectorAll('.nav-bar span').forEach(span => {
+                span.style.textDecoration = 'none';
+                span.style.fontWeight = 'normal';
+            });
+            
+            // 为当前选中的导航项添加样式
+            const activeSpan = Array.from(document.querySelectorAll('.nav-bar span')).find(
+                span => span.onclick && span.onclick.toString().includes(pageId)
+            );
+            
+            if (activeSpan) {
+                activeSpan.style.textDecoration = 'underline';
+                activeSpan.style.fontWeight = 'bold';
+            }
+            
+            // 如果是从作品展示页面进入的子页面，记录历史
+            if (fromWorks) {
+                pageHistory.push('works');
+                saveHistory();
+                document.getElementById('backButton').style.display = 'block';
+            } else if (pageId === 'works') {
+                // 如果是作品展示页面，清空历史（因为是主页面）
+                pageHistory = [];
+                saveHistory();
+                document.getElementById('backButton').style.display = 'none';
+            } else {
+                // 其他情况，隐藏返回按钮
+                document.getElementById('backButton').style.display = 'none';
+            }
+        }
+        
+        // 导航到外部页面（游戏大厅、图片储存处、神奇工具箱）
+        function navigateToExternal(url) {
+            pageHistory.push('works');
+            saveHistory();
+            window.location.href = url;
+        }
+        
+        // 返回函数
+        function goBack() {
+            if (pageHistory.length > 0) {
+                const lastPage = pageHistory.pop();
+                saveHistory();
+                showPage(lastPage);
+            }
+        }
+        
+        // 检查是否从子页面返回
+        function checkReturnFromSubpage() {
+            if (pageHistory.length > 0) {
+                document.getElementById('backButton').style.display = 'block';
+            }
+        }
+        
+        // 点击图片时的交互效果
+        document.querySelectorAll('.clickable-image').forEach(img => {
+            img.addEventListener('click', function() {
+                alert(`你点击了 ${this.alt}`);
+                // 这里可以添加更多点击后的操作，如跳转页面、显示大图等
+            });
+        });
+        
+        // 为蝴蝶图片添加特殊点击效果
+        document.getElementById('butterfly').addEventListener('click', function() {
+            // 改变蝴蝶图片的样式
+            this.style.transform = 'scale(1.2)';
+            this.style.boxShadow = '0 0 15px rgba(0,0,0,0.3)';
+            
+            // 3秒后恢复原状
+            setTimeout(() => {
+                this.style.transform = '';
+                this.style.boxShadow = '';
+            }, 3000);
+        });
+        
+        // 生成星星背景
+        function createStars() {
+            const body = document.body;
+            const starsCount = 100;
+            
+            for (let i = 0; i < starsCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                const size = Math.random() * 5 + 1;
+                const delay = Math.random() * 5;
+                
+                star.style.left = `${x}vw`;
+                star.style.top = `${y}vh`;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.animationDelay = `${delay}s`;
+                
+                body.appendChild(star);
+            }
+        }
+        
+        // 页面加载后创建星星
+        window.addEventListener('load', createStars);
+        
+        // 页面加载后检查是否从子页面返回
+        window.addEventListener('load', checkReturnFromSubpage);
+        
+        // 默认显示首页
+        window.addEventListener('load', () => {
+            // 如果有历史记录，显示最后一页，否则显示首页
+            if (pageHistory.length > 0) {
+                showPage(pageHistory[pageHistory.length - 1]);
+            } else {
+                showPage('home');
+            }
+        });
+        
+        // 监听浏览器返回按钮
+        window.addEventListener('popstate', function(event) {
+            goBack();
+        });
+    </script>
+</body>
+</html>

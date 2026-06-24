@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片储存处</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #F8EDEB; /* 淡粉色 - 莫兰迪粉色系 */
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .header {
+            width: 100%;
+            background-color: #D8E2DC; /* 淡灰粉色 - 莫兰迪粉色系 */
+            color: #555B6E;
+            text-align: center;
+            padding: 20px 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .content {
+            width: 960px;
+            background-color: #FFF;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin: 30px 0;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        .image-gallery {
+            width: 960px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .image-gallery img {
+            width: 300px;
+            height: auto;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .image-gallery img:hover {
+            transform: scale(1.03);
+        }
+
+        .footer {
+            width: 100%;
+            background-color: #E8C2CA; /* 柔和粉色 - 与标题栏保持一致 */
+            color: #555B6E;
+            text-align: center;
+            padding: 15px 0;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>黄诗妍的图片储存处</h1>
+    </div>
+
+    <div class="content">
+        <h2 style="color: #B5838D; text-align: center;">图片作品</h2>
+        <div class="image-gallery">
+            <img src="blue.png" alt="蓝色图片">
+            <img src="butterfly.jpg" alt="蝴蝶图片">
+            <img src="star.png" alt="星星图片">
+            <img src="logo.png" alt="网站标志">
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2025 黄诗妍的网站 | 图片储存处</p>
+    </div>
+</body>
+</html>    

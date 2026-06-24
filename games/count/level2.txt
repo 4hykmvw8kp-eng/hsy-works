@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数学小练习 - 减法挑战</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        accent: '#F59E0B',
+                        danger: '#EF4444',
+                        neutral: '#6B7280',
+                        light: '#F3F4F6',
+                        dark: '#1F2937',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-shadow {
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            }
+            .btn-hover {
+                @apply transition-all duration-300 hover:shadow-lg transform hover:-translate-y-1;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-50 min-h-screen flex flex-col">
+    <!-- 顶部导航 -->
+    <header class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-calculator text-primary text-2xl"></i>
+                <h1 class="text-xl font-bold text-dark">数学小练习</h1>
+            </div>
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="#" class="text-neutral hover:text-primary transition-colors">首页</a>
+                <a href="#" class="text-neutral hover:text-primary transition-colors">练习历史</a>
+                <a href="#" class="text-neutral hover:text-primary transition-colors">排行榜</a>
+                <a href="#" class="text-neutral hover:text-primary transition-colors">关于我们</a>
+            </div>
+            <button class="md:hidden text-neutral text-xl">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="flex-grow container mx-auto px-4 py-8 flex flex-col items-center justify-center">
+        <!-- 游戏卡片 -->
+        <div class="w-full max-w-md bg-white rounded-2xl card-shadow p-8 mb-8 transform transition-all duration-500 hover:shadow-xl">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-dark mb-2">减法挑战</h2>
+                <p class="text-neutral">来挑战一下你的减法能力吧！</p>
+            </div>
+            
+            <!-- 题目区域 -->
+            <div id="question-container" class="mb-8 opacity-0 transition-opacity duration-500">
+                <div class="bg-light rounded-xl p-6 mb-6">
+                    <p class="text-lg font-medium text-neutral mb-4">计算下面的题目:</p>
+                    <div class="flex items-center justify-center space-x-4">
+                        <span id="num1" class="text-4xl font-bold text-dark">8</span>
+                        <span class="text-3xl font-bold text-primary">-</span>
+                        <span id="num2" class="text-4xl font-bold text-dark">3</span>
+                        <span class="text-3xl font-bold text-dark">=</span>
+                        <input type="number" id="answer-input" class="w-20 h-16 text-4xl font-bold text-center border-2 border-primary/30 rounded-lg focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all" placeholder="?" min="0" max="10">
+                    </div>
+                </div>
+                
+                <!-- 提示区域 -->
+                <div id="feedback" class="hidden mb-4 px-4 py-3 rounded-lg text-center font-medium transition-all duration-300 transform origin-top scale-y-0">
+                    <p id="feedback-text"></p>
+                </div>
+                
+                <!-- 按钮区域 -->
+                <div class="flex justify-center space-x-4">
+                    <button id="submit-btn" class="px-6 py-3 bg-primary text-white rounded-lg btn-hover disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i class="fa fa-check mr-2"></i>提交答案
+                    </button>
+                    <button id="next-btn" class="px-6 py-3 bg-secondary text-white rounded-lg btn-hover hidden">
+                        <i class="fa fa-arrow-right mr-2"></i>下一题
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 开始按钮 -->
+            <div id="start-container" class="flex justify-center">
+                <button id="start-btn" class="px-8 py-4 bg-accent text-white rounded-lg btn-hover text-lg font-medium">
+                    <i class="fa fa-play-circle mr-2"></i>开始挑战
+                </button>
+            </div>
+        </div>
+        
+        <!-- 统计卡片 -->
+        <div class="w-full max-w-md bg-white rounded-2xl card-shadow p-6 grid grid-cols-2 gap-4">
+            <div class="bg-blue-50 rounded-lg p-4 text-center">
+                <p class="text-neutral text-sm mb-1">已完成题目</p>
+                <p id="total-questions" class="text-2xl font-bold text-primary">0</p>
+            </div>
+            <div class="bg-green-50 rounded-lg p-4 text-center">
+                <p class="text-neutral text-sm mb-1">正确题目</p>
+                <p id="correct-answers" class="text-2xl font-bold text-secondary">0</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-6">
+        <div class="container mx-auto px-4 text-center">
+            <p>© 2025 数学小练习 | 让数学学习变得有趣</p>
+            <div class="flex justify-center space-x-4 mt-4">
+                <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                    <i class="fa fa-weixin text-xl"></i>
+                </a>
+                <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                    <i class="fa fa-weibo text-xl"></i>
+                </a>
+                <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                    <i class="fa fa-github text-xl"></i>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 等待DOM加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const startBtn = document.getElementById('start-btn');
+            const startContainer = document.getElementById('start-container');
+            const questionContainer = document.getElementById('question-container');
+            const submitBtn = document.getElementById('submit-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const answerInput = document.getElementById('answer-input');
+            const feedback = document.getElementById('feedback');
+            const feedbackText = document.getElementById('feedback-text');
+            const num1Element = document.getElementById('num1');
+            const num2Element = document.getElementById('num2');
+            const totalQuestionsElement = document.getElementById('total-questions');
+            const correctAnswersElement = document.getElementById('correct-answers');
+            
+            // 游戏状态
+            let num1 = 0;
+            let num2 = 0;
+            let totalQuestions = 0;
+            let correctAnswers = 0;
+            
+            // 生成减法题目（确保答案不为负数，被减数最大为10）
+            function generateRandomNumbers() {
+                num1 = Math.floor(Math.random() * 11); // 0-10
+                num2 = Math.floor(Math.random() * (num1 + 1)); // 0到num1之间的数，确保num1 - num2 >= 0
+                num1Element.textContent = num1;
+                num2Element.textContent = num2;
+            }
+            
+            // 验证答案
+            function checkAnswer() {
+                const userAnswer = parseInt(answerInput.value);
+                
+                // 检查输入是否有效
+                if (isNaN(userAnswer)) {
+                    showFeedback('请输入有效的数字', 'warning');
+                    return;
+                }
+                
+                totalQuestions++;
+                totalQuestionsElement.textContent = totalQuestions;
+                
+                if (userAnswer === num1 - num2) {
+                    // 回答正确
+                    correctAnswers++;
+                    correctAnswersElement.textContent = correctAnswers;
+                    showFeedback('你真棒，算对了！', 'success');
+                    submitBtn.classList.add('hidden');
+                    nextBtn.classList.remove('hidden');
+                    answerInput.disabled = true;
+                } else {
+                    // 回答错误
+                    showFeedback('真可惜，算错了，请再想一想', 'error');
+                    answerInput.value = '';
+                    answerInput.focus();
+                }
+            }
+            
+            // 显示反馈信息
+            function showFeedback(message, type) {
+                feedbackText.textContent = message;
+                
+                // 移除之前的所有类
+                feedback.classList.remove('bg-green-50', 'text-green-800', 'bg-red-50', 'text-red-800', 'bg-yellow-50', 'text-yellow-800');
+                
+                // 根据类型添加相应的类
+                if (type === 'success') {
+                    feedback.classList.add('bg-green-50', 'text-green-800');
+                } else if (type === 'error') {
+                    feedback.classList.add('bg-red-50', 'text-red-800');
+                } else if (type === 'warning') {
+                    feedback.classList.add('bg-yellow-50', 'text-yellow-800');
+                }
+                
+                // 显示反馈并添加动画
+                feedback.classList.remove('hidden');
+                setTimeout(() => {
+                    feedback.classList.remove('scale-y-0');
+                }, 10);
+            }
+            
+            // 隐藏反馈信息
+            function hideFeedback() {
+                feedback.classList.add('scale-y-0');
+                setTimeout(() => {
+                    feedback.classList.add('hidden');
+                }, 300);
+            }
+            
+            // 开始游戏
+            function startGame() {
+                startContainer.classList.add('opacity-0');
+                setTimeout(() => {
+                    startContainer.classList.add('hidden');
+                    questionContainer.classList.remove('opacity-0');
+                    generateRandomNumbers();
+                    answerInput.focus();
+                }, 500);
+            }
+            
+            // 下一题
+            function nextQuestion() {
+                answerInput.value = '';
+                answerInput.disabled = false;
+                submitBtn.classList.remove('hidden');
+                nextBtn.classList.add('hidden');
+                hideFeedback();
+                generateRandomNumbers();
+                answerInput.focus();
+            }
+            
+            // 添加事件监听器
+            startBtn.addEventListener('click', startGame);
+            submitBtn.addEventListener('click', checkAnswer);
+            nextBtn.addEventListener('click', nextQuestion);
+            
+            // 支持回车键提交答案
+            answerInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    if (submitBtn.classList.contains('hidden')) {
+                        nextQuestion();
+                    } else {
+                        checkAnswer();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>    

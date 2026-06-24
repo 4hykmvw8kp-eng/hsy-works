@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>密室逃脱 - 第四关</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #e6e6ff;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(255, 200, 0, 0.1) 0%, transparent 15%),
+                radial-gradient(circle at 90% 80%, rgba(0, 150, 255, 0.1) 0%, transparent 15%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 1000px;
+            padding: 15px;
+            border-bottom: 2px solid rgba(240, 168, 48, 0.5);
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            color: #f0a830;
+            text-shadow: 0 0 10px rgba(240, 168, 48, 0.5);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #aaa;
+            margin-bottom: 20px;
+            max-width: 600px;
+            margin: 0 auto 20px;
+            line-height: 1.6;
+        }
+        
+        .progress-container {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto 25px;
+            position: relative;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            flex-grow: 1;
+            margin: 0 10px;
+            border-radius: 3px;
+            position: relative;
+            top: 15px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            width: 57%;
+            background: linear-gradient(90deg, #f0a830, #ff6b6b);
+            border-radius: 3px;
+            box-shadow: 0 0 10px rgba(240, 168, 48, 0.5);
+        }
+        
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .progress-step i {
+            width: 36px;
+            height: 36px;
+            background: #2c3e50;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            font-size: 18px;
+            color: #aaa;
+            border: 2px solid #34495e;
+        }
+        
+        .progress-step.active i {
+            background: #f0a830;
+            color: #16213e;
+            border-color: #ffcc70;
+            box-shadow: 0 0 10px rgba(240, 168, 48, 0.7);
+        }
+        
+        .progress-step.completed i {
+            background: #27ae60;
+            color: #fff;
+            border-color: #2ecc71;
+        }
+        
+        .progress-step span {
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+        
+        .progress-step.active span {
+            color: #f0a830;
+            font-weight: bold;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            justify-content: center;
+        }
+        
+        .room-container {
+            position: relative;
+            border: 3px solid #34495e;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            background: #1c1c2e;
+            max-width: 800px;
+        }
+        
+        .room-image {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+        
+        .hotspot {
+            position: absolute;
+            border: 2px solid rgba(255, 215, 0, 0.7);
+            background-color: rgba(255, 215, 0, 0.2);
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .hotspot:hover {
+            background-color: rgba(255, 215, 0, 0.4);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+        }
+        
+        .hotspot::after {
+            content: "?";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .hotspot:hover::after {
+            opacity: 1;
+        }
+        
+        .hint-section {
+            background: rgba(25, 25, 45, 0.8);
+            border-radius: 10px;
+            padding: 25px;
+            max-width: 300px;
+            border: 1px solid #34495e;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .hint-title {
+            color: #f0a830;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .hint-content {
+            line-height: 1.7;
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+        
+        .hint-content p {
+            margin-bottom: 15px;
+        }
+        
+        .hint-items {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .hint-item {
+            background: rgba(52, 73, 94, 0.5);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.3s;
+        }
+        
+        .hint-item:hover {
+            transform: translateY(-3px);
+            background: rgba(240, 168, 48, 0.2);
+        }
+        
+        .hint-item i {
+            color: #f0a830;
+            font-size: 1.2rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background: linear-gradient(145deg, #1e1e38, #252545);
+            margin: 10% auto;
+            padding: 40px;
+            border: 2px solid #f0a830;
+            border-radius: 15px;
+            width: 85%;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 0 40px rgba(240, 168, 48, 0.3);
+            animation: modalAppear 0.5s ease-out;
+        }
+        
+        @keyframes modalAppear {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .modal h2 {
+            color: #f0a830;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(240, 168, 48, 0.3);
+        }
+        
+        .modal p {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: #e6e6ff;
+        }
+        
+        .modal-button {
+            background: linear-gradient(to right, #f0a830, #e67e22);
+            color: #16213e;
+            border: none;
+            padding: 14px 35px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(230, 126, 34, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .modal-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(230, 126, 34, 0.6);
+            background: linear-gradient(to right, #ffb347, #ff7730);
+        }
+        
+        .modal-button:active {
+            transform: translateY(1px);
+        }
+        
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #777;
+            font-size: 0.9rem;
+            padding: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+            max-width: 1000px;
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 215, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+        }
+        
+        @media (max-width: 768px) {
+            .game-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .hint-section {
+                max-width: 100%;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .modal-content {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-lock"></i> 密室逃脱 - 第四关</h1>
+        <p class="subtitle">你被困在一个神秘的房间中，寻找隐藏的线索来逃脱。这个房间充满了秘密，仔细观察每个角落...</p>
+        
+        <div class="progress-container">
+            <div class="progress-step completed">
+                <i class="fas fa-check"></i>
+                <span>房间1</span>
+            </div>
+            <div class="progress-step completed">
+                <i class="fas fa-check"></i>
+                <span>房间2</span>
+            </div>
+            <div class="progress-step completed">
+                <i class="fas fa-check"></i>
+                <span>房间3</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+            <div class="progress-step active">
+                <i class="fas fa-door-open"></i>
+                <span>房间4</span>
+            </div>
+            <div class="progress-step">
+                <i class="fas fa-trophy"></i>
+                <span>结局</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="game-container">
+        <div class="room-container">
+            <img src="room4.png" alt="密室房间第四关" class="room-image" id="room-image">
+            <div class="hotspot pulse" id="clue-hotspot"></div>
+        </div>
+        
+        <div class="hint-section">
+            <h2 class="hint-title"><i class="fas fa-lightbulb"></i> 线索提示</h2>
+            <div class="hint-content">
+                <p>在这个神秘的房间里，你需要寻找隐藏的线索来逃脱。注意观察房间中的异常细节。</p>
+                <p>本关线索位于一个特殊的物品上，它可能看起来不起眼，但却是逃脱的关键。</p>
+                <p>提示：查看墙壁上不同寻常的标记或物体。</p>
+            </div>
+            
+            <div class="hint-items">
+                <div class="hint-item">
+                    <i class="fas fa-search"></i>
+                    <span>仔细检查</span>
+                </div>
+                <div class="hint-item">
+                    <i class="fas fa-expand"></i>
+                    <span>放大查看</span>
+                </div>
+                <div class="hint-item">
+                    <i class="fas fa-mouse-pointer"></i>
+                    <span>点击可疑点</span>
+                </div>
+                <div class="hint-item">
+                    <i class="fas fa-key"></i>
+                    <span>寻找钥匙</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="clue-modal" class="modal">
+        <div class="modal-content">
+            <h2><i class="fas fa-star"></i> 恭喜！</h2>
+            <p>你找到了脱出这个房间的线索</p>
+            <button class="modal-button" id="leave-button">
+                <i class="fas fa-door-open"></i> 离开房间
+            </button>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>密室逃脱游戏 &copy; 2023 | 第四关：神秘之门 | 寻找线索逃脱</p>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const roomImage = document.getElementById('room-image');
+            const hotspot = document.getElementById('clue-hotspot');
+            const modal = document.getElementById('clue-modal');
+            const leaveButton = document.getElementById('leave-button');
+            
+            // 设置热点区域
+            function setupHotspot() {
+                // 热点区域坐标 (404,548) 到 (518,571)
+                const left = 404;
+                const top = 548;
+                const width = 518 - 404;
+                const height = 571 - 548;
+                
+                hotspot.style.left = left + 'px';
+                hotspot.style.top = top + 'px';
+                hotspot.style.width = width + 'px';
+                hotspot.style.height = height + 'px';
+            }
+            
+            // 图片加载后设置热点位置
+            if (roomImage.complete) {
+                setupHotspot();
+            } else {
+                roomImage.addEventListener('load', setupHotspot);
+            }
+            
+            // 点击热点显示模态框
+            hotspot.addEventListener('click', function() {
+                modal.style.display = 'block';
+            });
+            
+            // 点击离开按钮跳转到结局页面
+            leaveButton.addEventListener('click', function() {
+                window.location.href = 'gameover.html';
+            });
+            
+            // 点击模态框外部关闭模态框
+            window.addEventListener('click', function(event) {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+            
+            // 添加键盘支持
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape' && modal.style.display === 'block') {
+                    modal.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

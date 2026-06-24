@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Turnturn</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+
+        .rectangle {
+            width: 150px;
+            height: 50px;
+            background-color: blue;
+            margin: 5px;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 2s;
+        }
+
+        .rectangle.rotate {
+            transform: rotateY(360deg);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="grid grid-cols-5 gap-2">
+        <script>
+            for (let i = 0; i < 25; i++) {
+                const rectangle = document.createElement('div');
+                rectangle.classList.add('rectangle');
+                rectangle.addEventListener('click', function () {
+                    this.classList.toggle('rotate');
+                });
+                document.querySelector('.grid').appendChild(rectangle);
+            }
+        </script>
+    </div>
+</body>
+
+</html>
+    

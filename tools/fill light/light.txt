@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+    <title>手机补光灯</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+            transition: background-color 0.3s;
+            flex-direction: column;
+        }
+
+        .button-container {
+            display: grid;
+            grid-template-columns: repeat(3, 120px);
+            gap: 10px;
+            z-index: 1;
+        }
+
+        .color-button {
+            width: 120px;
+            height: 120px;
+            border: none;
+            color: black;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .color-button:hover {
+            transform: scale(1.05);
+        }
+
+        #back-button {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: black;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            display: none;
+        }
+
+        .slider-container {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .slider {
+            width: 200px;
+            margin: 5px;
+        }
+
+        #save-button {
+            margin-top: 10px;
+            display: none;
+        }
+
+        .color-scheme-container {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .scheme-color {
+            width: 50px;
+            height: 50px;
+            margin: 5px;
+            display: inline-block;
+        }
+
+        .timer-container {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .recent-colors-container {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .recent-color {
+            width: 50px;
+            height: 50px;
+            margin: 5px;
+            display: inline-block;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="button-container" id="button-container">
+        <button class="color-button" style="background-color: rgb(24, 140, 252);" onclick="changeColor('rgb(24, 140, 252)')">冷白皮</button>
+        <button class="color-button" style="background-color: rgb(255, 188, 204);" onclick="changeColor('rgb(255, 188, 204)')">嫩妹色</button>
+        <button class="color-button" style="background-color: rgb(8, 252, 252);" onclick="changeColor('rgb(8, 252, 252)')">提亮肤色</button>
+        <button class="color-button" style="background-color: rgb(136, 4, 252);" onclick="changeColor('rgb(136, 4, 252)')">油痘肌红血丝</button>
+        <button class="color-button" style="background-color: rgb(255, 236, 4);" onclick="changeColor('rgb(255, 236, 4)')">水光肌</button>
+        <button class="color-button" style="background-color: rgb(255, 255, 255);" onclick="changeColor('rgb(255, 255, 255)')">自然光</button>
+        <button class="color-button" style="background-color: rgb(255, 68, 4);" onclick="changeColor('rgb(255, 68, 4)')">落日灯</button>
+        <button class="color-button" style="background-color: rgb(255, 4, 244);" onclick="changeColor('rgb(255, 4, 244)')">氛围感</button>
+        <button class="color-button" style="background-color: rgb(161, 175, 201);" onclick="changeColor('rgb(161, 175, 201)')">蓝灰</button>
+    </div>
+    
+    <div class="recent-colors-container" id="recent-colors-container">
+        <p>最近使用:</p>
+        <div id="recent-colors"></div>
+    </div>
+
+    <div id="back-button" onclick="showButtons()"></div>
+
+    <div class="slider-container" id="slider-container">
+        <label for="red-slider">R: <span id="red-value">0</span></label>
+        <input type="range" min="0" max="255" value="0" class="slider" id="red-slider" oninput="updateColor()">
+        <label for="green-slider">G: <span id="green-value">0</span></label>
+        <input type="range" min="0" max="255" value="0" class="slider" id="green-slider" oninput="updateColor()">
+        <label for="blue-slider">B: <span id="blue-value">0</span></label>
+        <input type="range" min="0" max="255" value="0" class="slider" id="blue-slider" oninput="updateColor()">
+        <label for="brightness-slider">亮度: <span id="brightness-value">100</span>%</label>
+        <input type="range" min="0" max="200" value="100" class="slider" id="brightness-slider" oninput="updateColor()">
+    </div>
+    <button id="save-button" onclick="saveColor()">保存颜色</button>
+
+    <div class="color-scheme-container" id="color-scheme-container">
+        <p>颜色搭配方案：</p>
+        <div id="scheme-colors"></div>
+    </div>
+
+    <div class="timer-container" id="timer-container">
+        <label for="start-time">开启时间: </label>
+        <input type="time" id="start-time">
+        <label for="end-time">关闭时间: </label>
+        <input type="time" id="end-time">
+        <button id="set-timer" onclick="setTimer()">设置定时</button>
+    </div>
+
+    <script>
+        let timerInterval;
+        let currentColor = 'rgb(255, 255, 255)';
+        let brightness = 100;
+        const MAX_RECENT_COLORS = 5; // 最多保存5个最近使用的颜色
+
+        function changeColor(color) {
+            currentColor = color;
+            updateColor();
+            document.getElementById('button-container').style.display = 'none';
+            document.getElementById('back-button').style.display = 'block';
+            document.getElementById('slider-container').style.display = 'block';
+            document.getElementById('save-button').style.display = 'block';
+            document.getElementById('color-scheme-container').style.display = 'block';
+            document.getElementById('timer-container').style.display = 'block';
+            document.getElementById('recent-colors-container').style.display = 'block';
+
+            const rgbValues = color.match(/\d+/g);
+            document.getElementById('red-slider').value = rgbValues[0];
+            document.getElementById('green-slider').value = rgbValues[1];
+            document.getElementById('blue-slider').value = rgbValues[2];
+        }
+
+        function showButtons() {
+            document.body.style.backgroundColor = '#f0f0f0';
+            document.getElementById('button-container').style.display = 'grid';
+            document.getElementById('back-button').style.display = 'none';
+            document.getElementById('slider-container').style.display = 'none';
+            document.getElementById('save-button').style.display = 'none';
+            document.getElementById('color-scheme-container').style.display = 'none';
+            document.getElementById('timer-container').style.display = 'none';
+            document.getElementById('recent-colors-container').style.display = 'block'; // 保持最近使用颜色可见
+            clearInterval(timerInterval);
+        }
+
+        function updateColor() {
+            const red = parseInt(document.getElementById('red-slider').value);
+            const green = parseInt(document.getElementById('green-slider').value);
+            const blue = parseInt(document.getElementById('blue-slider').value);
+            brightness = parseInt(document.getElementById('brightness-slider').value);
+            
+            document.getElementById('red-value').textContent = red;
+            document.getElementById('green-value').textContent = green;
+            document.getElementById('blue-value').textContent = blue;
+            document.getElementById('brightness-value').textContent = brightness;
+            
+            // 计算调整亮度后的颜色
+            const factor = brightness / 100;
+            const adjustedRed = Math.min(255, Math.max(0, Math.round(red * factor)));
+            const adjustedGreen = Math.min(255, Math.max(0, Math.round(green * factor)));
+            const adjustedBlue = Math.min(255, Math.max(0, Math.round(blue * factor)));
+            
+            currentColor = `rgb(${adjustedRed}, ${adjustedGreen}, ${adjustedBlue})`;
+            document.body.style.backgroundColor = currentColor;
+            showColorScheme(`rgb(${red}, ${green}, ${blue})`);
+        }
+
+        function saveColor() {
+            const settings = {
+                color: `rgb(${document.getElementById('red-slider').value}, ${document.getElementById('green-slider').value}, ${document.getElementById('blue-slider').value})`,
+                brightness: document.getElementById('brightness-slider').value
+            };
+            
+            // 保存当前设置
+            localStorage.setItem('savedSettings', JSON.stringify(settings));
+            
+            // 更新最近使用的颜色
+            updateRecentColors(settings.color);
+            
+            alert('设置已保存！');
+        }
+
+        function showColorScheme(color) {
+            const rgbValues = color.match(/\d+/g);
+            const r = parseInt(rgbValues[0]);
+            const g = parseInt(rgbValues[1]);
+            const b = parseInt(rgbValues[2]);
+
+            // 计算互补色
+            const complementaryR = 255 - r;
+            const complementaryG = 255 - g;
+            const complementaryB = 255 - b;
+            const complementaryColor = `rgb(${complementaryR}, ${complementaryG}, ${complementaryB})`;
+
+            // 计算类似色
+            const analogousR1 = Math.min(255, r + 30);
+            const analogousG1 = Math.min(255, g + 30);
+            const analogousB1 = Math.min(255, b + 30);
+            const analogousColor1 = `rgb(${analogousR1}, ${analogousG1}, ${analogousB1})`;
+
+            const analogousR2 = Math.max(0, r - 30);
+            const analogousG2 = Math.max(0, g - 30);
+            const analogousB2 = Math.max(0, b - 30);
+            const analogousColor2 = `rgb(${analogousR2}, ${analogousG2}, ${analogousB2})`;
+
+            const schemeColors = [complementaryColor, analogousColor1, analogousColor2];
+            const schemeColorsDiv = document.getElementById('scheme-colors');
+            schemeColorsDiv.innerHTML = '';
+
+            schemeColors.forEach((schemeColor) => {
+                const colorDiv = document.createElement('div');
+                colorDiv.classList.add('scheme-color');
+                colorDiv.style.backgroundColor = schemeColor;
+                schemeColorsDiv.appendChild(colorDiv);
+            });
+        }
+
+        function setTimer() {
+            const startTime = document.getElementById('start-time').value;
+            const endTime = document.getElementById('end-time').value;
+
+            if (!startTime || !endTime) {
+                alert('请设置开启和关闭时间');
+                return;
+            }
+
+            const now = new Date();
+            const startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), startTime.split(':')[0], startTime.split(':')[1]);
+            const endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), endTime.split(':')[0], endTime.split(':')[1]);
+
+            if (startDate >= endDate) {
+                alert('开启时间必须早于关闭时间');
+                return;
+            }
+
+            clearInterval(timerInterval);
+
+            timerInterval = setInterval(() => {
+                const currentTime = new Date();
+                if (currentTime >= startDate && currentTime < endDate) {
+                    updateColor();
+                } else {
+                    document.body.style.backgroundColor = '#f0f0f0';
+                }
+            }, 1000);
+
+            alert('定时设置成功');
+        }
+
+        function updateRecentColors(color) {
+            // 获取已保存的最近使用颜色
+            let recentColors = JSON.parse(localStorage.getItem('recentColors') || '[]');
+            
+            // 移除已存在的相同颜色
+            recentColors = recentColors.filter(c => c !== color);
+            
+            // 添加新颜色到开头
+            recentColors.unshift(color);
+            
+            // 限制数量
+            if (recentColors.length > MAX_RECENT_COLORS) {
+                recentColors = recentColors.slice(0, MAX_RECENT_COLORS);
+            }
+            
+            // 保存更新后的颜色列表
+            localStorage.setItem('recentColors', JSON.stringify(recentColors));
+            
+            // 更新UI显示
+            renderRecentColors();
+        }
+
+        function renderRecentColors() {
+            const recentColors = JSON.parse(localStorage.getItem('recentColors') || '[]');
+            const recentColorsDiv = document.getElementById('recent-colors');
+            recentColorsDiv.innerHTML = '';
+            
+            recentColors.forEach(color => {
+                const colorDiv = document.createElement('div');
+                colorDiv.classList.add('recent-color');
+                colorDiv.style.backgroundColor = color;
+                colorDiv.onclick = () => {
+                    const rgbValues = color.match(/\d+/g);
+                    document.getElementById('red-slider').value = rgbValues[0];
+                    document.getElementById('green-slider').value = rgbValues[1];
+                    document.getElementById('blue-slider').value = rgbValues[2];
+                    updateColor();
+                    
+                    // 显示设置面板
+                    document.getElementById('button-container').style.display = 'none';
+                    document.getElementById('back-button').style.display = 'block';
+                    document.getElementById('slider-container').style.display = 'block';
+                    document.getElementById('save-button').style.display = 'block';
+                    document.getElementById('color-scheme-container').style.display = 'block';
+                    document.getElementById('timer-container').style.display = 'block';
+                };
+                recentColorsDiv.appendChild(colorDiv);
+            });
+            
+            // 如果有最近使用的颜色，显示容器
+            if (recentColors.length > 0) {
+                document.getElementById('recent-colors-container').style.display = 'block';
+            }
+        }
+
+        window.onload = function () {
+            // 加载保存的设置
+            const savedSettings = localStorage.getItem('savedSettings');
+            if (savedSettings) {
+                const settings = JSON.parse(savedSettings);
+                const rgbValues = settings.color.match(/\d+/g);
+                document.getElementById('red-slider').value = rgbValues[0];
+                document.getElementById('green-slider').value = rgbValues[1];
+                document.getElementById('blue-slider').value = rgbValues[2];
+                document.getElementById('brightness-slider').value = settings.brightness;
+                updateColor();
+            }
+            
+            // 加载最近使用的颜色
+            renderRecentColors();
+        };
+    </script>
+</body>
+
+</html>
+    

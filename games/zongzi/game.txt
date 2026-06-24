@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>接粽子小游戏</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#22c55e',
+                        secondary: '#f97316',
+                        background: '#f8fafc',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .game-shadow {
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+        }
+    </style>
+</head>
+<body class="bg-background min-h-screen flex flex-col items-center justify-center p-4 font-sans">
+    <div class="w-full max-w-3xl">
+        <header class="text-center mb-6">
+            <h1 class="text-[clamp(1.8rem,5vw,3rem)] font-bold text-primary mb-2 text-shadow">
+                <i class="fa fa-cutlery mr-2"></i>接粽子游戏
+            </h1>
+            <p class="text-gray-600 text-lg">控制玩偶接住掉落的粽子，接到10个即可获胜！</p>
+        </header>
+        
+        <div class="relative game-shadow bg-white rounded-xl overflow-hidden">
+            <!-- 游戏区域 -->
+            <div id="game-container" class="relative w-full aspect-[4/3] bg-gradient-to-b from-blue-100 to-blue-200">
+                <!-- 玩家角色 -->
+                <div id="player" class="absolute bottom-8 left-1/2 transform -translate-x-1/2 w-16 h-16 transition-all duration-150" style="background-image: url('player.png'); background-size: contain; background-repeat: no-repeat; background-position: center;">
+                </div>
+                
+                <!-- 粽子将通过JS动态生成 -->
+                
+                <!-- 计分板 -->
+                <div class="absolute top-4 left-4 bg-white/80 backdrop-blur-sm rounded-full px-4 py-2 flex items-center shadow-md">
+                    <i class="fa fa-star text-yellow-400 mr-2"></i>
+                    <span id="score" class="font-bold text-lg">0</span>
+                    <span class="ml-1 text-gray-600">/10</span>
+                </div>
+                
+                <!-- 速度指示器 -->
+                <div class="absolute top-4 right-4 bg-white/80 backdrop-blur-sm rounded-full px-4 py-2 flex items-center shadow-md">
+                    <i class="fa fa-tachometer text-secondary mr-2"></i>
+                    <span id="speed-indicator" class="font-bold text-lg">速度: 中等</span>
+                </div>
+                
+                <!-- 游戏说明覆盖层 -->
+                <div id="game-instructions" class="absolute inset-0 bg-black/50 backdrop-blur-sm flex flex-col items-center justify-center z-10">
+                    <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4 shadow-2xl transform transition-all">
+                        <h2 class="text-2xl font-bold text-primary mb-4 text-center">游戏说明</h2>
+                        <ul class="space-y-3 mb-6">
+                            <li class="flex items-start">
+                                <i class="fa fa-arrow-right text-primary mt-1 mr-2"></i>
+                                <span>使用键盘<span class="inline-flex items-center justify-center w-8 h-8 bg-gray-100 rounded-md font-bold mx-1">←</span><span class="inline-flex items-center justify-center w-8 h-8 bg-gray-100 rounded-md font-bold mx-1">→</span>键控制玩偶移动</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-arrow-right text-primary mt-1 mr-2"></i>
+                                <span>接住掉落的粽子，接到10个即可获胜</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-arrow-right text-primary mt-1 mr-2"></i>
+                                <span>使用速度控制按钮调整玩偶移动速度</span>
+                            </li>
+                        </ul>
+                        <button id="start-game" class="w-full py-3 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-colors shadow-md hover:shadow-lg transform hover:-translate-y-1 active:translate-y-0">
+                            开始游戏
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 控制区域 -->
+            <div class="p-4 bg-gray-100 flex flex-wrap justify-center gap-4 items-center">
+                <div class="text-gray-700">
+                    <i class="fa fa-keyboard-o mr-1"></i>
+                    <span>键盘控制：</span>
+                    <span class="inline-flex items-center justify-center w-8 h-8 bg-white rounded-md font-bold mx-1">←</span>
+                    <span class="inline-flex items-center justify-center w-8 h-8 bg-white rounded-md font-bold mx-1">→</span>
+                </div>
+                
+                <!-- 速度控制按钮 -->
+                <div class="flex items-center space-x-2">
+                    <button id="speed-down" class="py-2 px-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i class="fa fa-minus"></i>
+                    </button>
+                    <span class="text-gray-700 font-medium">速度</span>
+                    <button id="speed-up" class="py-2 px-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-medium transition-colors">
+                        <i class="fa fa-plus"></i>
+                    </button>
+                </div>
+                
+                <button id="restart-button" class="hidden py-2 px-4 bg-secondary hover:bg-secondary/90 text-white rounded-lg font-medium transition-colors shadow hover:shadow-md">
+                    <i class="fa fa-refresh mr-1"></i> 重新开始
+                </button>
+            </div>
+        </div>
+        
+        <!-- 游戏结束弹窗 -->
+        <div id="game-over-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4 shadow-2xl transform transition-all scale-95 opacity-0" id="modal-content">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa fa-trophy text-2xl text-yellow-500"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-primary mb-2">恭喜你！</h2>
+                    <p id="modal-message" class="text-gray-600 mb-6">你成功地接住了10个粽子！</p>
+                    <button id="play-again" class="w-full py-3 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-colors shadow-md hover:shadow-lg">
+                        再玩一次
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 获取DOM元素
+            const gameContainer = document.getElementById('game-container');
+            const player = document.getElementById('player');
+            const scoreDisplay = document.getElementById('score');
+            const startGameButton = document.getElementById('start-game');
+            const restartButton = document.getElementById('restart-button');
+            const gameInstructions = document.getElementById('game-instructions');
+            const gameOverModal = document.getElementById('game-over-modal');
+            const modalContent = document.getElementById('modal-content');
+            const playAgainButton = document.getElementById('play-again');
+            const modalMessage = document.getElementById('modal-message');
+            const speedUpButton = document.getElementById('speed-up');
+            const speedDownButton = document.getElementById('speed-down');
+            const speedIndicator = document.getElementById('speed-indicator');
+            
+            // 游戏变量
+            let score = 0;
+            let isGameRunning = false;
+            let gameSpeed = 1200; // 粽子掉落间隔(毫秒)，增加到1.2秒
+            let gameSpeedInterval;
+            let zongziInterval;
+            let playerSpeed = 10; // 玩家移动速度
+            let zongziSpeed = 2; // 粽子下落速度，降低到2
+            let zongziSize = 40; // 粽子大小(px)
+            let keys = {};
+            
+            // 更新速度指示器
+            function updateSpeedIndicator() {
+                let speedText = '中等';
+                if (playerSpeed < 8) speedText = '慢速';
+                else if (playerSpeed > 15) speedText = '快速';
+                
+                speedIndicator.textContent = `速度: ${speedText}`;
+                
+                // 禁用最小速度按钮
+                speedDownButton.disabled = playerSpeed <= 5;
+            }
+            
+            // 玩家移动函数
+            function movePlayer() {
+                const containerWidth = gameContainer.offsetWidth;
+                const playerWidth = player.offsetWidth;
+                let playerLeft = player.offsetLeft;
+                
+                // 左移
+                if (keys.ArrowLeft && playerLeft > 0) {
+                    playerLeft = Math.max(0, playerLeft - playerSpeed);
+                }
+                
+                // 右移
+                if (keys.ArrowRight && playerLeft < containerWidth - playerWidth) {
+                    playerLeft = Math.min(containerWidth - playerWidth, playerLeft + playerSpeed);
+                }
+                
+                player.style.left = `${playerLeft}px`;
+            }
+            
+            // 创建粽子函数
+            function createZongzi() {
+                if (!isGameRunning) return;
+                
+                const containerWidth = gameContainer.offsetWidth;
+                const zongzi = document.createElement('div');
+                
+                // 随机位置
+                const leftPos = Math.random() * (containerWidth - zongziSize);
+                
+                // 设置粽子样式
+                zongzi.className = 'absolute zongzi';
+                zongzi.style.width = `${zongziSize}px`;
+                zongzi.style.height = `${zongziSize}px`;
+                zongzi.style.left = `${leftPos}px`;
+                zongzi.style.top = '0px';
+                zongzi.style.backgroundImage = "url('zongzi.png')";
+                zongzi.style.backgroundSize = 'contain';
+                zongzi.style.backgroundRepeat = 'no-repeat';
+                zongzi.style.backgroundPosition = 'center';
+                zongzi.style.transition = 'transform 0.02s linear';
+                zongzi.style.transform = 'translateY(0)';
+                
+                // 添加到游戏区域
+                gameContainer.appendChild(zongzi);
+                
+                // 粽子下落动画
+                const animateZongzi = () => {
+                    if (!isGameRunning) return;
+                    
+                    const currentTop = parseFloat(zongzi.style.transform.replace('translateY(', '').replace(')', ''));
+                    const newTop = currentTop + zongziSpeed;
+                    const containerHeight = gameContainer.offsetHeight;
+                    
+                    zongzi.style.transform = `translateY(${newTop}px)`;
+                    
+                    // 检查是否接住粽子
+                    if (newTop + zongziSize >= containerHeight - player.offsetHeight) {
+                        const playerLeft = player.offsetLeft;
+                        const playerRight = playerLeft + player.offsetWidth;
+                        const zongziLeft = leftPos;
+                        const zongziRight = leftPos + zongziSize;
+                        
+                        // 碰撞检测
+                        if (zongziRight >= playerLeft && zongziLeft <= playerRight) {
+                            // 接住了粽子
+                            score++;
+                            scoreDisplay.textContent = score;
+                            
+                            // 添加接住效果
+                            zongzi.style.opacity = '0';
+                            zongzi.style.transform = `translateY(${newTop}px) scale(0.5)`;
+                            
+                            // 播放得分动画
+                            scoreDisplay.parentElement.classList.add('scale-110');
+                            setTimeout(() => {
+                                scoreDisplay.parentElement.classList.remove('scale-110');
+                            }, 200);
+                            
+                            // 移除粽子
+                            setTimeout(() => {
+                                gameContainer.removeChild(zongzi);
+                            }, 200);
+                            
+                            // 检查游戏是否结束
+                            if (score >= 10) {
+                                endGame(true);
+                            }
+                        } else {
+                            // 没接住，游戏继续
+                            gameContainer.removeChild(zongzi);
+                        }
+                    } else {
+                        requestAnimationFrame(animateZongzi);
+                    }
+                };
+                
+                requestAnimationFrame(animateZongzi);
+            }
+            
+            // 开始游戏
+            function startGame() {
+                // 重置游戏状态
+                score = 0;
+                scoreDisplay.textContent = score;
+                isGameRunning = true;
+                playerSpeed = 10;
+                zongziSpeed = 2; // 初始速度降低
+                gameSpeed = 1200; // 初始间隔增加
+                updateSpeedIndicator();
+                
+                // 隐藏游戏说明
+                gameInstructions.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    gameInstructions.classList.add('hidden');
+                }, 300);
+                
+                // 显示重新开始按钮
+                restartButton.classList.remove('hidden');
+                
+                // 启动游戏循环
+                zongziInterval = setInterval(createZongzi, gameSpeed);
+                
+                // 随时间增加游戏难度（但增速放缓）
+                gameSpeedInterval = setInterval(() => {
+                    if (gameSpeed > 800) { // 最小间隔提高到800ms
+                        gameSpeed -= 30; // 降低难度增速
+                        clearInterval(zongziInterval);
+                        zongziInterval = setInterval(createZongzi, gameSpeed);
+                    }
+                    
+                    if (zongziSpeed < 5) { // 最大速度降低到5
+                        zongziSpeed += 0.1; // 降低难度增速
+                    }
+                }, 7000); // 难度增加间隔延长到7秒
+                
+                // 监听键盘事件
+                document.addEventListener('keydown', handleKeydown);
+                document.addEventListener('keyup', handleKeyup);
+                
+                // 监听速度控制按钮
+                speedUpButton.addEventListener('click', () => {
+                    if (playerSpeed < 20) {
+                        playerSpeed += 2;
+                        updateSpeedIndicator();
+                    }
+                });
+                
+                speedDownButton.addEventListener('click', () => {
+                    if (playerSpeed > 5) {
+                        playerSpeed -= 2;
+                        updateSpeedIndicator();
+                    }
+                });
+                
+                // 启动玩家移动循环
+                function gameLoop() {
+                    if (isGameRunning) {
+                        movePlayer();
+                        requestAnimationFrame(gameLoop);
+                    }
+                }
+                gameLoop();
+            }
+            
+            // 结束游戏
+            function endGame(isWin) {
+                isGameRunning = false;
+                
+                // 清除间隔和监听器
+                clearInterval(zongziInterval);
+                clearInterval(gameSpeedInterval);
+                document.removeEventListener('keydown', handleKeydown);
+                document.removeEventListener('keyup', handleKeyup);
+                speedUpButton.removeEventListener('click', null);
+                speedDownButton.removeEventListener('click', null);
+                
+                // 显示游戏结束弹窗
+                gameOverModal.classList.remove('hidden');
+                setTimeout(() => {
+                    modalContent.classList.remove('scale-95', 'opacity-0');
+                    modalContent.classList.add('scale-100', 'opacity-100');
+                }, 10);
+                
+                // 设置弹窗消息
+                if (isWin) {
+                    modalMessage.textContent = "你成功地接住了10个粽子！";
+                } else {
+                    modalMessage.textContent = "游戏结束！再接再厉！";
+                }
+            }
+            
+            // 键盘事件处理
+            function handleKeydown(e) {
+                keys[e.key] = true;
+            }
+            
+            function handleKeyup(e) {
+                keys[e.key] = false;
+            }
+            
+            // 事件监听
+            startGameButton.addEventListener('click', startGame);
+            restartButton.addEventListener('click', () => {
+                // 移除所有粽子
+                document.querySelectorAll('.zongzi').forEach(zongzi => {
+                    zongzi.remove();
+                });
+                
+                startGame();
+            });
+            
+            playAgainButton.addEventListener('click', () => {
+                // 隐藏弹窗
+                modalContent.classList.remove('scale-100', 'opacity-100');
+                modalContent.classList.add('scale-95', 'opacity-0');
+                
+                setTimeout(() => {
+                    gameOverModal.classList.add('hidden');
+                    
+                    // 移除所有粽子
+                    document.querySelectorAll('.zongzi').forEach(zongzi => {
+                        zongzi.remove();
+                    });
+                    
+                    startGame();
+                }, 300);
+            });
+            
+            // 移动端触摸控制
+            let touchStartX = 0;
+            
+            gameContainer.addEventListener('touchstart', (e) => {
+                touchStartX = e.touches[0].clientX;
+            }, false);
+            
+            gameContainer.addEventListener('touchmove', (e) => {
+                if (!isGameRunning) return;
+                
+                e.preventDefault();
+                const touchX = e.touches[0].clientX;
+                const diffX = touchX - touchStartX;
+                const containerWidth = gameContainer.offsetWidth;
+                const playerWidth = player.offsetWidth;
+                let playerLeft = player.offsetLeft;
+                
+                if (Math.abs(diffX) > 5) { // 最小移动阈值
+                    const newLeft = playerLeft + diffX;
+                    playerLeft = Math.max(0, Math.min(containerWidth - playerWidth, newLeft));
+                    player.style.left = `${playerLeft}px`;
+                    touchStartX = touchX;
+                }
+            }, false);
+        });
+    </script>
+</body>
+</html>
+    

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>专注力训练游戏</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button {
+            width: 60px;
+            height: 60px;
+            margin: 10px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border: none;
+            cursor: pointer;
+        }
+
+        #dogButton {
+            background-image: url('dog.png');
+        }
+
+        #kittenButton {
+            background-image: url('kitten.png');
+        }
+
+        #startButton {
+            width: 120px;
+            height: 40px;
+        }
+
+        #message {
+            margin-top: 20px;
+        }
+
+        #score {
+            margin-top: 10px;
+        }
+
+        #time {
+            margin-top: 10px;
+        }
+
+        #achievements {
+            margin-top: 20px;
+        }
+
+       .star {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-image: url('star.jpg');
+            background-size: cover;
+            animation: moveStar 5s linear;
+        }
+
+        @keyframes moveStar {
+            from {
+                left: -20px;
+            }
+            to {
+                left: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <button id="startButton">开始训练</button>
+    <div id="buttonContainer">
+        <button id="dogButton" style="display: none;"></button>
+        <button id="kittenButton" style="display: none;"></button>
+    </div>
+    <div id="message"></div>
+    <div id="score">得分: 0</div>
+    <div id="time">时间: 60</div>
+    <div id="achievements">成就: 无</div>
+
+    <script>
+        let score = 0;
+        let timeLeft = 60;
+        let timer;
+        let starTimer;
+        let actionTimer;
+        let consecutiveCorrect = 0;
+        let quickResponseCount = 0;
+        const dogButton = document.getElementById('dogButton');
+        const kittenButton = document.getElementById('kittenButton');
+        const startButton = document.getElementById('startButton');
+        const messageDiv = document.getElementById('message');
+        const scoreDiv = document.getElementById('score');
+        const timeDiv = document.getElementById('time');
+        const achievementsDiv = document.getElementById('achievements');
+
+        startButton.addEventListener('click', startGame);
+        dogButton.addEventListener('click', handleClick);
+        kittenButton.addEventListener('click', handleClick);
+
+        function startGame() {
+            startButton.disabled = true;
+            dogButton.style.display = 'inline-block';
+            kittenButton.style.display = 'inline-block';
+            updateMessage();
+            startTimer();
+            startStarTimer();
+        }
+
+        function updateMessage() {
+            const messages = ['请点击小狗', '请点击小猫', '不要点小狗', '不要点小猫'];
+            const randomIndex = Math.floor(Math.random() * messages.length);
+            const message = messages[randomIndex];
+            messageDiv.textContent = message;
+            // 启动操作时间限制
+            clearTimeout(actionTimer);
+            actionTimer = setTimeout(() => {
+                score--;
+                consecutiveCorrect = 0;
+                scoreDiv.textContent = `得分: ${score}`;
+                updateMessage();
+            }, 2000);
+        }
+
+        function handleClick(event) {
+            clearTimeout(actionTimer);
+            const message = messageDiv.textContent;
+            let isCorrect = false;
+            if (message === '请点击小狗' && event.target.id === 'dogButton') {
+                score += 2;
+                isCorrect = true;
+            } else if (message === '请点击小猫' && event.target.id === 'kittenButton') {
+                score += 2;
+                isCorrect = true;
+            } else if (message === '不要点小狗' && event.target.id === 'kittenButton') {
+                score += 2;
+                isCorrect = true;
+            } else if (message === '不要点小猫' && event.target.id === 'dogButton') {
+                score += 2;
+                isCorrect = true;
+            } else {
+                score--;
+                consecutiveCorrect = 0;
+            }
+            if (isCorrect) {
+                consecutiveCorrect++;
+                quickResponseCount++;
+                checkAchievements();
+            }
+            scoreDiv.textContent = `得分: ${score}`;
+            updateMessage();
+        }
+
+        function checkAchievements() {
+            let achievementText = '成就: ';
+            let hasAchievement = false;
+            if (consecutiveCorrect >= 10) {
+                achievementText += '完美无瑕 ';
+                hasAchievement = true;
+            }
+            if (quickResponseCount >= 5) {
+                achievementText += '快速反应大师 ';
+                hasAchievement = true;
+            }
+            if (!hasAchievement) {
+                achievementText += '无';
+            }
+            achievementsDiv.textContent = achievementText;
+        }
+
+        function startTimer() {
+            timer = setInterval(() => {
+                timeLeft--;
+                timeDiv.textContent = `时间: ${timeLeft}`;
+                if (timeLeft === 0) {
+                    clearInterval(timer);
+                    clearInterval(starTimer);
+                    dogButton.disabled = true;
+                    kittenButton.disabled = true;
+                    const stars = document.querySelectorAll('.star');
+                    stars.forEach(star => star.remove());
+                    alert(`训练结束，最终得分: ${score}`);
+                }
+            }, 1000);
+        }
+
+        function startStarTimer() {
+            starTimer = setInterval(() => {
+                const starCount = Math.floor(Math.random() * 3) + 3;
+                for (let i = 0; i < starCount; i++) {
+                    const star = document.createElement('div');
+                    star.classList.add('star');
+                    star.style.top = Math.random() * window.innerHeight + 'px';
+                    document.body.appendChild(star);
+                    setTimeout(() => {
+                        star.remove();
+                    }, 5000);
+                }
+            }, 10000);
+        }
+    </script>
+</body>
+
+</html>    
